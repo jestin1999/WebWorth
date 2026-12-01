@@ -18,6 +18,12 @@ The calculator computes hours × rate × (1 + overhead / 100). Business sale val
 
 ## Project structure
 
-The dashboard lives in dist/index.html, dist/style.css and dist/app.js. scan.mjs handles bounded public HTML requests. server.mjs serves the local app with the Node adapter in api/scan.mjs. Run npm run build to generate the hosted Worker in dist/server/index.js.
+The dashboard lives in dist/index.html, dist/style.css and dist/app.js. scan.mjs handles bounded public HTML requests. server.mjs serves the local app with the Node adapter in api/scan.mjs. The source download and production build use the system zip utility. Run npm run build to generate the hosted Worker in dist/server/index.js.
 
 Apache License 2.0.
+
+## Demonstration snapshots
+
+![Illustrative development estimate](docs/report.png)
+
+![Calculator example with 15 percent overhead](docs/calculator.png)

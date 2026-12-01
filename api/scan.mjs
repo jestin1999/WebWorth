@@ -4,12 +4,16 @@ import {Readable} from 'node:stream';
 import {scan} from '../scan.mjs';
 async function publicRequest(url, options) {
   const {address} = await lookup(url.hostname,{family:4});
-  const [a,b] = address.split('.').map(Number);
-  if ([0,10,127,192,198,203].includes(a) || a>=224 || a===169 && b===254 || a===172 && b>=16 && b<=31 ||
-      a===100 && b>=64 && b<=127 || a===198 && (b===18 || b===19)) throw Error('Address unavailable for public scanning.');
+  const [a,b,c] = address.split('.').map(Number);
+  if ([0,10,127].includes(a) || a>=224 || a===169 && b===254 || a===172 && b>=16 && b<=31 ||
+      a===100 && b>=64 && b<=127 || a===192 && (b===168 || b===0 && (c===0 || c===2) || b===88 && c===99) ||
+      a===198 && (b===18 || b===19 || b===51 && c===100) || a===203 && b===0 && c===113) throw Error('Address unavailable for public scanning.');
   return new Promise((resolve,reject) => {
     https.get(url,{...options,agent:false,family:4,lookup:(_host,_opts,cb)=>cb(null,address,4)},res=>{
-      resolve(new Response(Readable.toWeb(res),{status:res.statusCode,headers:res.headers}));
+      if ([204,205,304].includes(res.statusCode)) {
+        res.resume();
+        resolve(new Response(null,{status:res.statusCode,headers:res.headers}));
+      } else resolve(new Response(Readable.toWeb(res),{status:res.statusCode,headers:res.headers}));
     }).on('error',reject);
   });
 }

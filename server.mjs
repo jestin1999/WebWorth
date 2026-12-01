@@ -1,3 +1,4 @@
+import {downloadable,download} from './scripts/downloads.mjs';
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import handler from './api/scan.mjs';
@@ -9,6 +10,11 @@ function option(name,fallback) {
 http.createServer(async(req,res)=>{
   const path = new URL(req.url,'http://localhost').pathname;
   if(path==='/api/scan') return handler(req,res);
+  if(Object.hasOwn(downloadable,path)){
+    const {body,type}=await download(path);
+    res.writeHead(200,{'content-type':type,'content-disposition':'attachment'});
+    return res.end(body);
+  }
   if(!Object.hasOwn(types,path)){res.writeHead(404);return res.end();}
   const file = path==='/'?'index.html':path.slice(1);
   res.setHeader('content-type',types[path]);
