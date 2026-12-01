@@ -2,7 +2,7 @@ import {downloadable,download} from './scripts/downloads.mjs';
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import handler from './api/scan.mjs';
-const types={'/':'text/html','/app.js':'text/javascript','/style.css':'text/css'};
+const types={'/':'text/html','/app.js':'text/javascript','/audit.js':'text/javascript','/style.css':'text/css'};
 function option(name,fallback) {
   const index=process.argv.indexOf(name);
   return index<0 ? fallback : process.argv[index+1];

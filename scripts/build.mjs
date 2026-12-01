@@ -1,7 +1,7 @@
 import {downloadable,download} from './downloads.mjs';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 const assets = {};
-for(const [path,file,type] of [['/','index.html','text/html'],['/style.css','style.css','text/css'],['/app.js','app.js','text/javascript']])
+for(const [path,file,type] of [['/','index.html','text/html'],['/style.css','style.css','text/css'],['/app.js','app.js','text/javascript'],['/audit.js','audit.js','text/javascript']])
   assets[path] = {body:await readFile('dist/'+file,'utf8'),type};
 for (const route of Object.keys(downloadable)) {
   const {body,type} = await download(route);

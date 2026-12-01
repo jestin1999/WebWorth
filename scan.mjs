@@ -8,6 +8,7 @@ export function publicUrl(input) {
 }
 export async function scan(input, requestPage) {
   let url = publicUrl(input);
+  const started = Date.now();
   const signal = AbortSignal.timeout(10000);
   for (let hop=0; hop<5; hop++) {
     const res = await requestPage(url,{redirect:'manual',signal,headers:{Accept:'text/html'}});
@@ -31,7 +32,12 @@ export async function scan(input, requestPage) {
       if(bytes>1024*1024) { await reader.cancel(); throw Error('Page exceeds the 1 MB scan limit.'); }
       html += decoder.decode(value,{stream:true});
     }
-    return {html:html+decoder.decode(),url:url.href};
+    const headers = {};
+    for (const name of ['cache-control','content-encoding','server','content-type','x-robots-tag']) {
+      const value = res.headers.get(name);
+      if (value) headers[name] = value.slice(0,300);
+    }
+    return {html:html+decoder.decode(),url:url.href,bytes,elapsedMs:Date.now()-started,redirects:hop,status:res.status,headers};
   }
   throw Error('Too many redirects.');
 }
