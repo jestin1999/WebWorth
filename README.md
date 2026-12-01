@@ -25,3 +25,7 @@ Remediation hours are planning allowances for each flagged check on each affecte
 ## Supporting evidence
 
 Attach a Lighthouse JSON result matching the assessed hostname to show its run date, category scores and available LCP, CLS and TBT lab metrics. Attach a package.json to summarize declared frameworks, dependency counts and test-script presence. Both files are processed locally in the browser. Use monthly invoiced service charges and recorded maintenance hours for the annual operating-cost scenario.
+
+## Client project quotations
+
+Open **Plan a project quote** to estimate a new build independently of website scanning. Analyze a client brief for recognized features, page count and technology keywords, then confirm or override the selections. Enter additional hours for bespoke work. Manual and AI-assisted scenarios use explicit implementation and review assumptions. The worksheet lists work by task, bills recurring support separately and compares first-year costs to the client's budget. Domain, hosting, billing rates and contingency are editable planning assumptions. The quote prints independently of the website assessment.
