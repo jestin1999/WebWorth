@@ -18,7 +18,8 @@ const example=inspectPage({html:exampleHtml,url:'https://zxops.in/',bytes:new Te
 function render(pages,failures=[],sample=false) {
   activeHost=new URL(pages[0].url).hostname;
   reportVersion++;
-  for (const id of ['lighthouse','manifest','hosting','maintenance','revenue','expenses','multiple']) el(id).value='';
+  for (const id of ['journey','lighthouse','manifest','hosting','maintenance','revenue','expenses','multiple']) el(id).value='';
+  el('journeys').textContent='Awaiting an owner-run browser check.';
   el('runtime').textContent='Awaiting a Lighthouse run.';
   el('deps').textContent='Awaiting an owner-supplied manifest.';
   const report=sample?{low:185,high:260,work:[45,55,30,25,20,10]}:estimate(pages);
@@ -158,4 +159,10 @@ evidenceImport('manifest','deps',data=>{
   const runtime=Object.keys(data.dependencies||{}),dev=Object.keys(data.devDependencies||{});
   const framework=runtime.filter(n=>['next','react','vue','nuxt','svelte','@angular/core','express','fastify','astro'].includes(n));
   return [node('p','Owner-supplied manifest · '+(data.name||'Unnamed project'),'page'),line('Runtime dependencies',runtime.length),line('Development dependencies',dev.length),line('Framework declarations',framework.join(', ')||'None recognized'),line('Test script',data.scripts?.test?'Declared · execution unverified':'Undeclared')];
+});
+
+evidenceImport('journey','journeys',receipt=>{
+  const url=new URL(receipt.url);
+  if(url.hostname!==activeHost || receipt.format!=='webworth-journey-v1' || !['passed','failed'].includes(receipt.outcome) || !receipt.expected || !receipt.action || !Number.isFinite(Date.parse(receipt.time)))throw Error('Choose a WebWorth journey receipt matching '+activeHost+'.');
+  return [node('p','Owner-reported Playwright result · '+url.href,'page'),line('Run time',receipt.time),line('Action',receipt.action),line('Expected',receipt.expected),line('Outcome',receipt.outcome)];
 });

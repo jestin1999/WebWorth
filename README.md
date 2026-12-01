@@ -29,3 +29,27 @@ Attach a Lighthouse JSON result matching the assessed hostname to show its run d
 ## Client project quotations
 
 Open **Plan a project quote** to estimate a new build independently of website scanning. Analyze a client brief for recognized features, page count and technology keywords, then confirm or override the selections. Enter additional hours for bespoke work. Manual and AI-assisted scenarios use explicit implementation and review assumptions. The worksheet lists work by task, bills recurring support separately and compares first-year costs to the client's budget. Domain, hosting, billing rates and contingency are editable planning assumptions. The quote prints independently of the website assessment.
+
+## Scope review, agreed versions and delivery tracking
+
+Analyze the brief, review each requirement and record how it is included, priced, deferred or excluded. Edit three-point estimates for selected features or additional requirements. Phase-one budgeting drops deferred features from the build and recomputes implementation review and testing. Rates, renewal fees, running costs, effective tax and contingency are assumptions. Tax uses one blended rate on all quoted charges.
+
+Record the agreed terms, both approval names and validity to save a local version. Expand it to log actual hours, export JSON or create a revision. Versions live in this browser on this origin. Approval names document an agreement recorded by the operator. Export a copy before clearing browser data.
+
+## Owner-run browser journeys
+
+Use your existing Playwright test setup on a site you are authorized to test. The helper writes a receipt even when a test assertion fails. In a Playwright test, import recordJourney from ./scripts/journey.mjs and use the page fixture, for example:
+
+```js
+await recordJourney({
+  page, url: 'https://your-site.example/', file: 'contact-journey.json',
+  action: 'Open the contact page from the main navigation',
+  expected: 'Contact form is visible',
+  run: async page => {
+    await page.getByRole('link', {name: 'Contact', exact:true}).click();
+    await expect(page.getByRole('form', {name: 'Contact'})).toBeVisible();
+  }
+});
+```
+
+Import the JSON on the matching assessment. This owner-run approach supports staging-only booking or checkout tests using the owner's fixtures.
