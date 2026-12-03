@@ -6,10 +6,11 @@ export function publicUrl(input) {
     throw Error('Use a public HTTPS domain on its standard port.');
   return url;
 }
-export async function scan(input, requestPage) {
+export async function scan(input, requestPage, cancellation) {
   let url = publicUrl(input);
   const started = Date.now();
-  const signal = AbortSignal.timeout(10000);
+  const timeout = AbortSignal.timeout(10000);
+  const signal = cancellation ? AbortSignal.any([timeout, cancellation]) : timeout;
   for (let hop=0; hop<5; hop++) {
     const res = await requestPage(url,{redirect:'manual',signal,headers:{Accept:'text/html'}});
     if ([301,302,303,307,308].includes(res.status)) {

@@ -1,12 +1,44 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="WebWorth Pro website valuation, engineering estimates and technical due diligence."><title>WebWorth Pro · Website assessment</title><link rel="stylesheet" href="/style.css"></head><body>
-<header><div class="shell top"><a href="#overview" class="brand"><i aria-hidden="true">W</i>WebWorth <strong>PRO</strong></a><nav aria-label="Report navigation"><a href="#coverage">Findings</a><a href="#valuation">Valuation</a><a href="#method">Methodology</a></nav><button class="dark" id="new">＋ New assessment</button></div></header>
-<main class="shell"><div class="mast" id="overview"><div><small>TECHNICAL DUE DILIGENCE</small><h1>Website assessment</h1><p><b id="domain"></b> <span id="source" class="badge"></span></p></div><div><a class="quoteNav" href="/quote.html">Plan a project quote</a> <button id="print">Print / Save PDF</button></div></div>
-<section class="summary"><div class="topography" aria-hidden="true"></div><div class="summaryText"><small>ESTIMATED DEVELOPMENT REPLACEMENT COST</small><h2 id="cost"></h2><p id="basis"></p></div><div class="metrics"><div>Engineering effort<b id="effort"></b></div><div>Rebuild timeline<b id="timeline"></b></div><div>Assessment coverage<b id="scope"></b></div></div></section>
-<div class="grid"><article><small>EXECUTIVE SUMMARY</small><h3>Assessment brief</h3><p id="brief"></p><div id="context" class="note"></div></article><article><small>QUALITY INDICATORS</small><h3>Evidence profile</h3><div id="profile"></div></article></div>
-<section id="coverage" class="paper"><small>TECHNICAL FINDINGS</small><h3>Evidence register</h3><p>Expand a discipline to inspect the individual page checks and observations.</p><div id="checks"></div><details id="inventory"><summary>Pages and scan coverage</summary><div id="pages"></div></details></section>
-<div class="grid"><article><small>REMEDIATION</small><h3>Review priorities</h3><p id="debt"></p><div id="actions"></div></article><article><small>ENGINEERING MODEL</small><h3>Replacement budget</h3><p>Lower estimate at ₹1,000 per engineering hour.</p><div id="bars"></div></article></div>
-<section id="valuation" class="paper"><small>VALUATION ASSUMPTIONS</small><h3>Scenario worksheet</h3><div class="worksheet"><div><h4>Development replacement</h4><label>Engineering hours<input type="number" id="hours" min="0" max="1000000" value="200"></label><label>Hourly rate (₹)<input type="number" id="rate" min="0" max="1000000" value="1000"></label><label>Project overhead (%)<input type="number" id="over" min="0" max="100" value="15"></label><p class="result">Replacement scenario<output id="total"></output></p></div><div><h4>Business sale scenario</h4><label>Annual revenue (₹)<input type="number" id="revenue" min="0" placeholder="Enter annual revenue"></label><label>Annual operating costs (₹)<input type="number" id="expenses" min="0" placeholder="Enter annual costs"></label><label>Profit multiple (×)<input type="number" id="multiple" min="0.1" step="0.1" placeholder="Enter a comparable multiple"></label><p class="result">Profit-based scenario<output id="sale"></output></p><p class="fine">Owner-entered assumptions. A sale appraisal requires verified financial records and comparable transactions.</p></div></div></section>
-<section class="paper"><small>OWNER EVIDENCE</small><h3>Supporting records</h3><p>Attach JSON files to this report in your browser. Imported evidence is cleared when you start a new report.</p><div class="worksheet"><div><h4>Runtime performance</h4><label class="upload">Lighthouse JSON report<input id="lighthouse" type="file" accept=".json,application/json"></label><div id="runtime" aria-live="polite">Awaiting a Lighthouse run.</div></div><div><h4>Application dependencies</h4><label class="upload">Project package.json<input id="manifest" type="file" accept=".json,application/json"></label><div id="deps" aria-live="polite">Awaiting an owner-supplied manifest.</div></div></div><div class="worksheet operating"><div><h4>Infrastructure &amp; maintenance</h4><label>Monthly hosting and services (₹)<input type="number" id="hosting" min="0" placeholder="From provider invoices"></label><label>Monthly maintenance hours<input type="number" id="maintenance" min="0" placeholder="From maintenance records"></label></div><div><p class="result">Annual operating scenario<output id="operating"></output></p><p class="fine">12 × (monthly service charges + maintenance hours × worksheet hourly rate).</p></div></div></section>
-<section class="paper"><small>FUNCTIONAL EVIDENCE</small><h3>Browser journey receipts</h3><p>Run a Playwright check against your own site, then import its receipt. The receipt records the tested URL, action, expected result and outcome.</p><label class="upload">Owner-run journey receipt (.json)<input id="journey" type="file" accept=".json,application/json"></label><div id="journeys" aria-live="polite">Awaiting an owner-run browser check.</div></section><section id="method" class="paper"><small>SCOPE &amp; METHODOLOGY</small><h3>Reading this report</h3><dl><dt>Sampling</dt><dd>The scanner reads the requested page and up to two linked public content pages on the same origin. Each finding identifies the page that supplied its evidence.</dd><dt>Cost and delivery</dt><dd>External scripts, content sections, forms and page count drive the estimate. The live upper bound allows 60% for uncertainty. Timeline assumes one developer at 40 hours per week.</dd><dt>Further diligence</dt><dd>Hosting spend requires provider invoices. Private code, dependencies and backend complexity require repository access. Runtime performance, keyboard usability, authentication and payment completion require browser tests. Site-wide conclusions require broader sampling.</dd></dl></section>
-</main><footer class="shell"><b>WebWorth Pro</b><a href="/WebWorth.zip" download>Download project source</a></footer>
-<dialog id="dialog"><form id="form"><button type="button" id="close" aria-label="Close">×</button><small>NEW ASSESSMENT</small><h3>Analyze a website</h3><p>Inspect up to three public pages and generate a valuation report.</p><label>Website URL<input required id="url" placeholder="https://example.com"></label><button class="dark" id="submit">Run assessment</button><p id="message" role="status"></p></form></dialog><script src="/app.js" type="module"></script></body></html>
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WebWorth Pro · Website intelligence by ZXOPS</title>
+<meta name="description" content="Understand the cost, quality and complexity behind a website. Inspect public evidence and estimate development costs.">
+<meta property="og:title" content="WebWorth Pro by ZXOPS"><meta property="og:image" content="/assets/social.png">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/app-icon.png"><link rel="stylesheet" href="/style.css">
+<script type="module" src="/ui.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="shell top">
+<a class="brand" href="/"><img src="/assets/mark.svg" alt="" width="34" height="34">WebWorth <strong>PRO</strong></a>
+<nav aria-label="Product"><a href="/quote.html">Project quote</a><a href="#method">Methodology</a><a href="https://github.com/jestin1999/WebWorth">GitHub</a></nav>
+<button class="icon-button" id="theme" aria-label="Switch theme"><svg aria-hidden="true"><use href="/assets/icons.svg#sun"/></svg></button>
+</div></header>
+<main class="shell landing" id="main">
+<section class="hero">
+<div><p class="eyebrow"><span></span> WEBSITE INTELLIGENCE <b> / </b> ZXOPS</p>
+<h1>Understand what<br class="hero-break"> a website <em>is worth.</em></h1>
+<p class="lede">Understand the cost, quality and complexity behind any website. Inspect public evidence, estimate the cost to rebuild, and price your next project.</p>
+<form class="url-form" action="/assessment.html" method="get">
+<label for="target">Website URL</label>
+<div class="url-entry"><svg aria-hidden="true"><use href="/assets/icons.svg#scan"/></svg><input id="target" name="url" type="text" required placeholder="example.com" inputmode="url" autocomplete="url"><button class="primary">Analyze website</button></div>
+</form>
+<div class="hero-links"><a href="/assessment.html">View illustrative report</a><a href="/quote.html">Build a project quote</a></div>
+</div>
+<figure class="instrument">
+<figcaption><span class="signal"></span> Public HTML assessment <span class="instrument-tag">SAMPLE</span></figcaption>
+<img src="/assets/scan.svg" alt="" width="600" height="330">
+<div class="instrument-data" aria-label="Illustrative evidence"><button type="button" data-sample="coverage" aria-pressed="true">Sample coverage<strong>1 fixture page</strong></button><button type="button" data-sample="groups" aria-pressed="false">Evidence groups<strong>5 disciplines</strong></button></div><p class="instrument-detail" id="sample-detail" aria-live="polite">Synthetic HTML demonstrates the report layout.</p>
+</figure>
+</section>
+<section class="capabilities" aria-label="Product capabilities">
+<a href="/assessment.html#coverage"><span>WEBSITE ASSESSMENT</span><h2>Inspect the evidence</h2><p>Review technical findings with affected URLs, context and remediation suggestions.</p></a>
+<a href="/quote.html"><span>PROJECT QUOTATION</span><h2>Price the work</h2><p>Compare effort, fees and delivery phases, then record the agreed version.</p></a>
+<a href="/assessment.html#supporting"><span>OWNER EVIDENCE</span><h2>Document what works</h2><p>Bring Lighthouse results, a package manifest and browser journey receipts.</p></a>
+</section>
+<section id="method" class="landing-method"><div><p class="eyebrow">METHODOLOGY</p><h2>Every estimate has a scope.</h2></div><div><p>WebWorth inspects the requested page and up to two same-origin content pages. Replacement estimates use sampled implementation effort and disclosed rates. Private systems and business financials require owner evidence.</p><a href="/assessment.html#method">Read the assessment methodology</a></div></section>
+</main>
+<footer class="shell site-footer"><div><b>WebWorth Pro by ZXOPS</b><p>Know what your website is worth. Prove what actually works.</p></div><div><a href="https://github.com/jestin1999/WebWorth">GitHub · Apache 2.0</a><a href="/WebWorth.zip" download>Download source</a></div></footer>
+<script>if (['overview','coverage','valuation','inventory','supporting','receipts','budget','remediation'].includes(location.hash.slice(1))) location.replace('/assessment.html'+location.hash);</script>
+</body></html>

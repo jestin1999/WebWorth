@@ -262,3 +262,55 @@ el('approve').onclick=()=>{
   }catch{el('saveNotice').textContent='Could not save this version. Check browser storage and try again.';}
 };
 showHistory();
+
+const steps = [...document.querySelectorAll('[data-step]')];
+const panels = [...document.querySelectorAll('[data-panel]')];
+let step = 0;
+function showStep(index, focus = true) {
+  step = index;
+  panels.forEach((panel, i) => panel.hidden = i !== step);
+  steps.forEach((button, i) => {
+    if (i === step) button.setAttribute('aria-current','step');
+    else button.removeAttribute('aria-current');
+  });
+  el('previousStep').disabled = step === 0;
+  el('nextStep').hidden = step === steps.length - 1;
+  if (focus) {
+    const heading = panels[step].querySelector('h3');
+    heading.tabIndex = -1;
+    heading.focus({preventScroll:true});
+    panels[step].scrollIntoView({block:'nearest'});
+  }
+}
+steps.forEach((button, index) => button.addEventListener('click', () => showStep(index)));
+el('previousStep').onclick = () => showStep(step - 1);
+el('nextStep').onclick = () => showStep(step + 1);
+showStep(0,false);
+
+for (const {box,bands,phase} of estimates) {
+  const row = box.closest('.featureRow');
+  const details = document.createElement('details');
+  details.className = row.className;
+  const summary = document.createElement('summary');
+  const title = box.parentElement.textContent;
+  const state = document.createElement('span');
+  state.className = 'badge';
+  summary.append(title,state);
+  const settings = document.createElement('div');
+  settings.className = 'qgrid';
+  for (const input of [...bands,phase]) settings.append(input.parentElement);
+  details.append(summary,field('Include ' + title,box),settings);
+  row.replaceWith(details);
+  const sync = () => state.textContent = box.checked ? 'In scope' : 'Optional';
+  document.querySelector('main').addEventListener('input',sync);
+  el('analyze').addEventListener('click',sync);
+  el('history').addEventListener('click',sync);
+  sync();
+}
+let printClosed = [];
+window.addEventListener('beforeprint', () => {
+  el('printedTerms').textContent = el('terms').value;
+  printClosed = [...document.querySelectorAll('.featureRow:not([open])')];
+  printClosed.forEach(details => details.open = true);
+});
+window.addEventListener('afterprint', () => printClosed.forEach(details => details.open = false));

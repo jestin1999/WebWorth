@@ -15,10 +15,74 @@ function line(label,text,cls='line') {
 const labels=['Frontend development','Backend development','UI/UX design','API integrations','Security & testing','Deployment & SEO'];
 const exampleHtml='<html lang="en"><head><title>ZX Ops | Digital operations</title><meta name="description" content="Operations tools for small teams."><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="canonical" href="https://zxops.in/"><script src="/_next/static/app.js" defer></script></head><body><main><h1>Digital operations</h1><section id="services"><img src="illustration.png" alt="Service overview"></section><a href="#services">Services</a><form><label>Email<input type="email"></label></form></main></body></html>';
 const example=inspectPage({html:exampleHtml,url:'https://zxops.in/',bytes:new TextEncoder().encode(exampleHtml).length,elapsedMs:180,redirects:0,headers:{'cache-control':'public, max-age=300'}});
+const filters = ['findingSearch','discipline','status','findingPage'].map(el);
+const option = (text, value) => {
+  const item = node('option', text);
+  item.value = value;
+  return item;
+};
+categories.forEach((name, index) => el('discipline').append(option(name, index)));
+let findings = [];
+function renderFindings(printing = false) {
+  const [query, discipline, status, page] = filters.map(input => input.value);
+  const text = query.trim().toLowerCase();
+  const matches = printing ? findings : findings.filter(check =>
+    (!discipline || check.group === Number(discipline)) &&
+    (!status || check.status === status) &&
+    (!page || check.url === page) &&
+    [check.label, check.evidence, check.url, check.fix].some(value => value?.toLowerCase().includes(text))
+  );
+  const rows = matches.map(check => {
+    const detail = node('details');
+    detail.dataset.finding = check.label + '|' + check.url;
+    detail.open = printing;
+    const title = node('summary', check.label);
+    title.append(node('span', check.status, 'flag compact-status ' + check.status.toLowerCase()));
+    const body = node('div', undefined, 'finding');
+    body.append(node('p', check.url, 'page'), node('p', categories[check.group]), node('p', check.evidence));
+    if (check.status === 'Review' && check.fix) body.append(node('p', check.fix));
+    detail.append(title, body);
+    const row = node('tr');
+    const name = node('td'), disciplineCell = node('td', categories[check.group]), statusCell = node('td');
+    name.append(detail);
+    statusCell.append(node('span', check.status, 'flag ' + check.status.toLowerCase()));
+    row.append(name, disciplineCell, statusCell);
+    return row;
+  });
+  const open = new Set([...el('checks').querySelectorAll('details[open]')].map(detail => detail.dataset.finding));
+  if (!printing) rows.forEach(row => {
+    const detail = row.querySelector('details');
+    detail.open = open.has(detail.dataset.finding);
+  });
+  if (!rows.length) {
+    const empty = node('div', undefined, 'note');
+    const image = node('img');
+    image.src = '/assets/evidence.svg';
+    image.alt = '';
+    image.width = image.height = 40;
+    empty.append(image, node('p','No findings match these filters.'));
+    el('checks').replaceChildren(empty);
+  } else {
+    const table = node('table', undefined, 'findings-table');
+    table.setAttribute('aria-label','Public HTML findings');
+    const header = table.createTHead().insertRow();
+    for (const title of ['Finding','Discipline','Status']) {
+      const cell = node('th',title);
+      cell.scope = 'col';
+      header.append(cell);
+    }
+    table.createTBody().append(...rows);
+    el('checks').replaceChildren(table);
+  }
+  el('findingCount').textContent = matches.length + ' of ' + findings.length + ' findings';
+}
+filters.forEach(input => input.addEventListener('input', () => renderFindings()));
+
 function render(pages,failures=[],sample=false) {
   activeHost=new URL(pages[0].url).hostname;
   reportVersion++;
   for (const id of ['journey','lighthouse','manifest','hosting','maintenance','revenue','expenses','multiple']) el(id).value='';
+  for (const id of ['journey','manifest','lighthouse']) el(id).dispatchEvent(new window.Event('reset-evidence'));
   el('journeys').textContent='Awaiting an owner-run browser check.';
   el('runtime').textContent='Awaiting a Lighthouse run.';
   el('deps').textContent='Awaiting an owner-supplied manifest.';
@@ -41,25 +105,21 @@ function render(pages,failures=[],sample=false) {
   el('scope').textContent=pages.length+(sample?' fixture page':pages.length===1?' public page':' public pages');
   el('brief').textContent=(sample?'The example contains ': 'The sample contains ')+all.length+' findings across five disciplines. '+(tested-reviews.length)+' of '+tested+' applicable checks passed. '+ranked.length+' distinct issues warrant review.';
   el('context').textContent=sample?'Illustrative figures and example HTML demonstrate the report format. Run an assessment for current evidence.':'Captured '+new Date().toISOString().replace('T',' ').slice(0,16)+' UTC. '+failures.length+' additional page requests were excluded. Private implementation costs require owner evidence.';
-  const profile=[],disciplines=[];
-  categories.forEach((name,g)=>{
-    const group=all.filter(c=>c.group===g), applicable=group.filter(c=>c.status!=='Observed');
-    profile.push(line(name,applicable.length?group.filter(c=>c.status==='Pass').length+' / '+applicable.length+' passed':'Inventory','meter'));
-    const detail=node('details'), head=node('summary',name);
-    head.append(node('span',group.length+' findings'));
-    detail.append(head);
-    for(const p of pages) {
-      detail.append(node('div',p.url,'page'));
-      for(const c of p.checks.filter(c=>c.group===g)) {
-        const row=node('div',undefined,'finding');
-        row.append(node('span',c.status,'flag '+c.status.toLowerCase()),node('b',c.label),node('span',c.evidence));
-        detail.append(row);
-      }
-    }
-    disciplines.push(detail);
+  const profile = categories.map((name,g) => {
+    const applicable = all.filter(c => c.group === g && c.status !== 'Observed');
+    return line(name, applicable.length ? applicable.filter(c => c.status === 'Pass').length + ' / ' + applicable.length + ' passed' : 'Inventory','meter');
   });
   el('profile').replaceChildren(...profile);
-  el('checks').replaceChildren(...disciplines);
+  el('range').style.setProperty('--low', (100 * report.low / report.high) + '%');
+  el('counts').replaceChildren(...[['Applicable checks',tested],['Passed checks',tested-reviews.length],['Review findings',reviews.length],['Observations',all.length-tested]].map(([name,value]) => {
+    const card = node('div', name);
+    card.prepend(node('b', value));
+    return card;
+  }));
+  findings = all;
+  el('findingPage').replaceChildren(option('All pages',''), ...pages.map(page => option(page.url,page.url)));
+  filters.forEach(input => input.value = '');
+  renderFindings();
   el('pages').replaceChildren(...pages.map(p=>node('div',p.url+' · '+(p.title||'Untitled'),'page')),...failures.map(f=>node('div',f,'page')));
   const repairHours=ranked.reduce((n,c)=>n+c.hours*c.count,0);
   el('debt').textContent=ranked.length?'Planning allowance of '+repairHours+' hours ('+money(repairHours*1000)+') if all flagged items need individual fixes. Shared templates may reduce effort.':'No remediation allowance from these checks.';
@@ -71,8 +131,21 @@ function render(pages,failures=[],sample=false) {
   el('bars').replaceChildren(...report.work.map((h,i)=>{
     const block=node('div'),bar=node('div',undefined,'bar'),fill=node('i');
     block.append(line(labels[i],!sample&&[1,3].includes(i)?'Outside public scope':money(h*1000)));
-    fill.style.width=(100*h/Math.max(...report.work))+'%';bar.append(fill);block.append(bar);return block;
+    fill.style.width = (100*h/Math.max(...report.work))+'%';
+    fill.style.setProperty('--bar', 'var(--chart-'+(i+1)+')');
+    bar.setAttribute('aria-hidden','true');
+    bar.append(fill);block.append(bar);return block;
   }));
+  const distribution = node('div',undefined,'cost-distribution');
+  distribution.setAttribute('aria-hidden','true');
+  report.work.forEach((hours,index) => {
+    if (!hours) return;
+    const part = node('span');
+    part.style.flexGrow = hours;
+    part.style.setProperty('--bar', 'var(--chart-'+(index+1)+')');
+    distribution.append(part);
+  });
+  el('bars').prepend(distribution);
   el('hours').value=sample?200:report.low;
   calculate();
 }
@@ -90,53 +163,183 @@ function calculate() {
 document.querySelectorAll('.worksheet input').forEach(i=>i.addEventListener('input',calculate));
 let activeHost='', reportVersion=0;
 render([example],[],true);
-const dialog=el('dialog');
-el('new').onclick=()=>dialog.showModal();
-el('close').onclick=()=>dialog.close();
-let expanded=[];
-window.addEventListener('beforeprint',()=>{expanded=[...document.querySelectorAll('details:not([open])')];expanded.forEach(d=>d.open=true);});
-window.addEventListener('afterprint',()=>{expanded.forEach(d=>d.open=false);expanded=[];});
-el('print').onclick=()=>window.print();
-async function read(url) {
-  const response=await fetch('/api/scan?url='+encodeURIComponent(url),{signal:AbortSignal.timeout(15000)});
-  const data=await response.json();
-  if(!response.ok || !data.html) throw Error(data.error || 'Page unavailable.');
-  return inspectPage(data);
+const dialog = el('dialog');
+const stages = el('scanStages');
+let activeScan = null;
+const navLinks = [...document.querySelectorAll('.rail a')];
+function currentSection() {
+  const hash = location.hash || '#overview';
+  navLinks.forEach(link => {
+    if (link.hash === hash) link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+  });
 }
-el('form').onsubmit=async event=>{
-  event.preventDefault();
-  el('submit').disabled=true;
-  el('message').textContent='Reading the starting page…';
+window.addEventListener('hashchange', currentSection);
+currentSection();
+
+el('new').onclick = () => dialog.showModal();
+el('close').onclick = () => dialog.close();
+el('cancelScan').onclick = () => activeScan?.abort();
+dialog.addEventListener('close', () => activeScan?.abort());
+let openPrint;
+window.addEventListener('beforeprint', () => {
+  openPrint = new Set([...el('checks').querySelectorAll('details[open]')].map(d => d.dataset.finding));
+  renderFindings(true);
+  el('inventory').dataset.wasOpen = el('inventory').open;
+  el('inventory').open = true;
+});
+window.addEventListener('afterprint', () => {
+  renderFindings();
+  el('checks').querySelectorAll('details').forEach(d => d.open = openPrint?.has(d.dataset.finding));
+  el('inventory').open = el('inventory').dataset.wasOpen === 'true';
+});
+el('print').onclick = () => window.print();
+async function read(url, signal) {
+  const request = AbortSignal.any([signal, AbortSignal.timeout(15000)]);
   try {
-    const input=el('url').value.trim(),requested=new URL(input.includes('://')?input:'https://'+input);
-    const first=await read(requested.href);
-    const pages=[first],failures=[];
-    const more=first.pages.slice(0,2);
-    if(more.length) el('message').textContent='Checking '+more.length+' linked content page(s)…';
-    const results=await Promise.allSettled(more.map(read));
-    for(const [index,result] of results.entries()){
-      if(result.status==='rejected') failures.push(more[index]+' · '+result.reason.message);
-      else if(new URL(result.value.url).origin!==new URL(first.url).origin || pages.some(p=>p.url===result.value.url)) failures.push(more[index]+' · redirected outside sample or duplicated a page');
+    const response = await fetch('/api/scan?url='+encodeURIComponent(url), {signal: request});
+    const data = await response.json();
+    if (!response.ok || !data.html) throw Error(data.error || 'Page unavailable.');
+    return data;
+  } catch (error) {
+    if (request.reason?.name === 'TimeoutError') throw Error('Page request timed out. Check the address and retry.');
+    throw error;
+  }
+}
+function stage(label) {
+  stages.append(node('li', label));
+  el('message').textContent = label;
+}
+el('form').onsubmit = async event => {
+  event.preventDefault();
+  activeScan?.abort();
+  const controller = new AbortController();
+  activeScan = controller;
+  const signal = controller.signal;
+  const start = performance.now();
+  const updateTime = () => el('elapsed').textContent = 'Elapsed · ' + ((performance.now()-start)/1000).toFixed(1) + ' s';
+  const timer = setInterval(updateTime, 100);
+  updateTime();
+  stages.replaceChildren();
+  el('scanProgress').hidden = false;
+  const animation = dialog.querySelector('.scan-activity');
+  animation.classList.remove('paused');
+  el('submit').disabled = true;
+  el('cancelScan').hidden = false;
+  try {
+    stage('Validating website URL');
+    const input = el('url').value.trim();
+    let requested;
+    try { requested = new URL(input.includes('://') ? input : 'https://' + input); } catch {}
+    if (!requested || requested.protocol !== 'https:' || requested.username || requested.password || requested.port ||
+      !/^(?:[a-z0-9-]+\.)+[a-z]{2,63}$/i.test(requested.hostname) ||
+      /\.(?:localhost|local|internal|test|invalid)$/i.test(requested.hostname)) {
+      throw Error('Enter a public HTTPS hostname without credentials or a nonstandard port.');
+    }
+    stage('Retrieving starting page');
+    const startingData = await read(requested.href, signal);
+    signal.throwIfAborted();
+    stage('Inspecting public HTML');
+    const first = inspectPage(startingData);
+    const pages = [first], failures = [];
+    stage('Discovering linked public content');
+    const more = first.pages.slice(0,2);
+    if (more.length) stage('Checking ' + more.length + ' linked content page(s)');
+    const results = await Promise.allSettled(more.map(url => read(url,signal).then(inspectPage)));
+    signal.throwIfAborted();
+    stage('Classifying collected evidence');
+    for (const [index,result] of results.entries()) {
+      if (result.status === 'rejected') failures.push(more[index]+' · '+result.reason.message);
+      else if (new URL(result.value.url).origin !== new URL(first.url).origin || pages.some(p => p.url === result.value.url)) failures.push(more[index]+' · redirected outside sample or duplicated a page');
       else pages.push(result.value);
     }
+    stage('Computing replacement estimate');
     render(pages,failures);
-    el('message').textContent='';
+    stage('Report generated');
+    el('message').textContent = '';
     dialog.close();
-    location.hash='overview';
-  } catch(error) {el('message').textContent='Assessment unavailable. '+error.message;}
-  finally{el('submit').disabled=false;}
+    const report = document.querySelector('.report');
+    report.classList.remove('revealed');
+    requestAnimationFrame(() => report.classList.add('revealed'));
+    location.hash = 'overview';
+    document.querySelector('.mast h1').focus();
+  } catch (error) {
+    if (activeScan === controller) el('message').textContent = signal.aborted ? 'Scan cancelled. Run assessment to retry.' : 'Assessment unavailable. ' + error.message;
+  } finally {
+    clearInterval(timer);
+    if (activeScan === controller) {
+      updateTime();
+      activeScan = null;
+      animation.classList.add('paused');
+      el('submit').disabled = false;
+      el('cancelScan').hidden = true;
+    }
+  }
 };
+const initial = new URLSearchParams(location.search).get('url');
+if (initial) {
+  history.replaceState(null,'',location.pathname + location.hash);
+  el('url').value = initial;
+  dialog.showModal();
+  el('form').requestSubmit();
+}
 
-function evidenceImport(id,output,describe) {
-  el(id).addEventListener('change',async()=>{
-    const file=el(id).files[0],version=reportVersion;
-    if(!file)return;
+function evidenceImport(id, output, describe) {
+  const input = el(id);
+  const result = el(output);
+  const zone = node('div', undefined, 'dropzone');
+  const icon = node('img');
+  icon.src = '/assets/evidence.svg';
+  icon.alt = '';
+  const status = node('p','Drop one JSON file here or choose a file.', 'import-meta');
+  status.setAttribute('role','status');
+  const clear = node('button','Remove evidence');
+  clear.type = 'button';
+  clear.hidden = true;
+  let ticket = 0, version = reportVersion;
+  input.parentElement.before(zone);
+  zone.append(icon,input.parentElement,status,clear);
+  function reset() {
+    ticket++;
+    version = reportVersion;
+    input.value = '';
+    status.textContent = 'Drop one JSON file here or choose a file.';
+    clear.hidden = true;
+  }
+  input.addEventListener('reset-evidence', reset);
+  clear.addEventListener('click', () => {
+    reset();
+    result.textContent = 'Awaiting owner-supplied evidence.';
+    input.focus();
+  });
+  async function load(file) {
+    if (!file) return;
+    const thisTicket = ++ticket, thisVersion = reportVersion;
+    version = thisVersion;
+    status.textContent = 'Reading ' + file.name;
+    const current = () => thisTicket === ticket && version === reportVersion && thisVersion === reportVersion;
     try {
-      if(file.size>12*1024*1024)throw Error('Choose a JSON file under 12 MiB.');
-      const data=JSON.parse(await file.text());
-      if(version!==reportVersion || file!==el(id).files[0])return;
-      el(output).replaceChildren(...describe(data));
-    } catch(error){if(version===reportVersion)el(output).textContent='Import unavailable. '+error.message;}
+      if (file.size > 12*1024*1024) throw Error('Choose a JSON file under 12 MiB.');
+      const data = JSON.parse(await file.text());
+      if (!current()) return;
+      result.replaceChildren(...describe(data));
+      status.textContent = 'Imported · ' + file.name + ' · Owner supplied';
+      clear.hidden = false;
+    } catch (error) {
+      if (!current()) return;
+      status.textContent = 'Import failed · ' + file.name;
+      result.textContent = 'Import unavailable. ' + error.message;
+      clear.hidden = false;
+    }
+  }
+  input.addEventListener('change', () => load(input.files[0]));
+  zone.addEventListener('dragover', event => { event.preventDefault(); zone.dataset.drag = ''; });
+  zone.addEventListener('dragleave', () => { delete zone.dataset.drag; });
+  zone.addEventListener('drop', event => {
+    event.preventDefault();
+    delete zone.dataset.drag;
+    input.value = '';
+    load(event.dataTransfer.files[0]);
   });
 }
 evidenceImport('lighthouse','runtime',data=>{

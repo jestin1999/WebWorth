@@ -18,12 +18,15 @@ async function publicRequest(url, options) {
   });
 }
 export default async function handler(req,res) {
+  const disconnect = new AbortController();
+  res.once('close', () => disconnect.abort());
   try {
     const input = new URL(req.url,'https://webworth.local').searchParams.get('url');
-    const data = await scan(input,publicRequest);
+    const data = await scan(input,publicRequest,disconnect.signal);
     res.setHeader('Content-Type','application/json');
     res.end(JSON.stringify(data));
   } catch(error) {
+    if (disconnect.signal.aborted) return;
     res.writeHead(400,{'Content-Type':'application/json'});
     res.end(JSON.stringify({error:error.message}));
   }

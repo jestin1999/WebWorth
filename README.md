@@ -53,3 +53,9 @@ await recordJourney({
 ```
 
 Import the JSON on the matching assessment. This owner-run approach supports staging-only booking or checkout tests using the owner's fixtures.
+
+## WebWorth Pro V2
+
+The home page opens the URL analyzer, illustrative assessment and quote workflow. The assessment dashboard provides filters, financial scenarios and owner evidence imports. Quotes use six steps with a live first-year budget and the existing browser-local agreement history.
+
+Run `npm run check` to rebuild and verify JavaScript syntax, Worker asset parity, the source ZIP and scanner cancellation. See the [V2 design and validation notes](docs/v2/README.md) for captures and A4 PDF examples.
