@@ -38,6 +38,11 @@ assert.equal(await page.locator('#domain').textContent(),'zxops.in');
 assert.equal(await page.locator('#total').textContent(),'₹2,30,000');
 await shot('03-sample-overview');
 await axe('report');
+await page.locator('#counts [data-status="review"]').click();
+assert.equal(await page.locator('#status').inputValue(),'Review');
+assert.equal(await page.locator('#checks .flag.review').count(),await page.locator('#checks .flag').count());
+await page.locator('#status').selectOption('');
+
 await shot('03b-sample-full',true);
 await page.locator('#theme').click();
 await shot('03c-report-light');

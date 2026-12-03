@@ -268,6 +268,7 @@ const panels = [...document.querySelectorAll('[data-panel]')];
 let step = 0;
 function showStep(index, focus = true) {
   step = index;
+  document.querySelector('.step-nav').style.setProperty('--step-progress', (100 * (step + 1) / steps.length) + '%');
   panels.forEach((panel, i) => panel.hidden = i !== step);
   steps.forEach((button, i) => {
     if (i === step) button.setAttribute('aria-current','step');

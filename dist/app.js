@@ -111,9 +111,24 @@ function render(pages,failures=[],sample=false) {
   });
   el('profile').replaceChildren(...profile);
   el('range').style.setProperty('--low', (100 * report.low / report.high) + '%');
-  el('counts').replaceChildren(...[['Applicable checks',tested],['Passed checks',tested-reviews.length],['Review findings',reviews.length],['Observations',all.length-tested]].map(([name,value]) => {
-    const card = node('div', name);
-    card.prepend(node('b', value));
+  const counts = [
+    ['Applicable checks', tested, ''],
+    ['Passed checks', tested - reviews.length, 'Pass'],
+    ['Review findings', reviews.length, 'Review'],
+    ['Observations', all.length - tested, 'Observed']
+  ];
+  el('counts').replaceChildren(...counts.map(([name, value, status]) => {
+    const card = node(status ? 'a' : 'div', undefined, 'count-card');
+    card.append(node('b', value), node('span', name));
+    if (status) {
+      card.href = '#coverage';
+      card.dataset.status = status.toLowerCase();
+      card.addEventListener('click', () => {
+        filters.forEach(input => input.value = '');
+        el('status').value = status;
+        renderFindings();
+      });
+    }
     return card;
   }));
   findings = all;
